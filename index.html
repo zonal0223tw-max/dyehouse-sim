@@ -104,8 +104,34 @@
   .legend{display:flex;flex-wrap:wrap;gap:9px;margin-top:9px;font:600 10px var(--sans);color:var(--muted)}
   .legend span{display:flex;align-items:center;gap:4px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
+  /* 語言切換 */
+  .topbar{display:flex;justify-content:flex-end;margin:-6px 0 2px}
+  .langwrap{position:relative}
+  .langbtn{font:700 11px var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:6px 11px;cursor:pointer}
+  .langbtn:hover{border-color:var(--terra)}
+  .langpop{position:absolute;right:0;top:34px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(80,55,30,.16);padding:5px;display:none;z-index:40;min-width:138px}
+  .langpop.on{display:block}
+  .langpop button{display:block;width:100%;text-align:left;font:600 12px var(--sans);background:none;border:0;border-radius:7px;padding:8px 10px;cursor:pointer;color:var(--ink)}
+  .langpop button:hover{background:#f3ece0}.langpop button.on{background:var(--terra);color:#fff}
+  /* 控制台收合 chevron（手機用） */
+  .ph .chev{margin-left:auto;font:700 13px var(--mono);color:var(--muted);transition:transform .2s;display:none}
+  .panel.collapsed .grp{display:none}
+  .panel.collapsed .ph{border-bottom:0;margin-bottom:0;padding-bottom:0}
+  .panel.collapsed .ph .chev{transform:rotate(-90deg)}
+  #cmpOut{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* 手機佈局：控制台收合在上、地坪優先 */
+  @media(max-width:860px){
+    .wrap{padding:14px 11px 30px}
+    .title{font-size:23px}.sub{font-size:12px;max-width:none}
+    .app{display:flex;flex-direction:column;gap:12px}
+    .panel{order:0;padding:13px}.stage{order:1}
+    .ph{cursor:pointer;user-select:none}.ph .chev{display:inline}
+    .nodes{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+    table.cmp{font-size:11px}table.cmp th,table.cmp td{padding:6px 5px}
+  }
+  @media(max-width:480px){.title{font-size:20px}.brand{font-size:10px}}
   body.embed .wrap{max-width:none;padding:0}
-  body.embed .brand,body.embed .title,body.embed .sub,body.embed .panel,body.embed .floor-head,body.embed .nodes,body.embed .insight,body.embed .kpis,body.embed .compare{display:none}
+  body.embed .topbar,body.embed .brand,body.embed .title,body.embed .sub,body.embed .panel,body.embed .floor-head,body.embed .nodes,body.embed .insight,body.embed .kpis,body.embed .compare{display:none}
   body.embed .app{grid-template-columns:1fr;margin:0;gap:0}
   body.embed .floor-card{border:0;border-radius:0;box-shadow:none;padding:0}
   body.embed .floor-wrap{border-radius:0}
@@ -116,64 +142,68 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">OPS SIM ENGINE · 織染定垂直廠 · 染整廠 INSTANCE</div>
-  <h1 class="title">織染定<em>生產模擬</em> · 染整廠</h1>
-  <p class="sub"><b>整條線多節點離散事件模擬</b>：織造→配缸→染色→對色→定型→成品，每節點各有產能。訂單帶 <b>構造·纖維·色深·克重</b> 四屬性，<b>瓶頸隨產品結構在「織↔染↔定」間自己漂移</b>。染色是平行批次、定型是連續單線，中間有限緩衝會把染缸 <b>堵住(blocking)</b>。撥桿改模型重算；<b>同種子跑傳統 vs 智慧配缸出對照表</b>。</p>
+  <div class="topbar"><div class="langwrap">
+    <button class="langbtn" id="langBtn">🌐 <span id="langNow">中</span></button>
+    <div class="langpop" id="langPop"><button data-lang="zh">中文</button><button data-lang="en">English</button><button data-lang="id">Bahasa Indonesia</button></div>
+  </div></div>
+  <div class="brand" data-i18n="brand">OPS SIM ENGINE · 織染定垂直廠 · 染整廠</div>
+  <h1 class="title" data-i18n-html="title">織染定<em>生產模擬</em> · 染整廠</h1>
+  <p class="sub" data-i18n-html="sub"><b>整條線多節點離散事件模擬</b>：織造→配缸→染色→對色→定型→成品。</p>
 
   <div class="app">
-    <aside class="panel">
-      <div class="ph"><span class="d"></span>控制台 · 染整廠生產</div>
+    <aside class="panel" id="panel">
+      <div class="ph" id="panelToggle"><span class="d"></span><span data-i18n="ctlhead">控制台 · 染整廠生產</span><span class="chev">▾</span></div>
 
       <div class="grp">
-        <div class="gl">運轉</div>
+        <div class="gl" data-i18n="grp_run">運轉</div>
         <div class="clock" id="clock">D1 06:00 <small>連續生產</small></div>
-        <div class="seg three"><button class="btn on" id="play">❚❚ 暫停</button><button class="btn" id="reset">重置</button><button class="btn" id="cmpBtn">對照表</button></div>
-        <div class="ctl" style="margin-top:9px"><div class="ctl-row"><span>模擬速度</span><b id="v-spd">30×</b></div><input type="range" id="spd" min="6" max="80" step="2" value="30"></div>
+        <div class="seg three"><button class="btn on" id="play">❚❚ 暫停</button><button class="btn" id="reset" data-i18n="reset">重置</button><button class="btn" id="cmpBtn" data-i18n="cmp">對照表</button></div>
+        <div class="ctl" style="margin-top:9px"><div class="ctl-row"><span data-i18n="speed">模擬速度</span><b id="v-spd">30×</b></div><input type="range" id="spd" min="6" max="80" step="2" value="30"></div>
       </div>
 
       <div class="grp">
-        <div class="gl">★ 配缸策略（核心對照）</div>
-        <div class="seg"><button class="btn on" id="pSmart">智慧配缸</button><button class="btn" id="pTrad">傳統配缸</button></div>
-        <div class="hintline" id="polyHint">智慧：寧可缸短暫空等也要湊滿才開（↑裝載 ↓水 ↓洗缸）＋淺→深色序。</div>
+        <div class="gl" data-i18n="grp_policy">★ 配缸策略（核心對照）</div>
+        <div class="seg"><button class="btn on" id="pSmart" data-i18n="smart">智慧配缸</button><button class="btn" id="pTrad" data-i18n="trad">傳統配缸</button></div>
+        <div class="hintline" id="polyHint"></div>
       </div>
 
       <div class="grp">
-        <div class="gl">產能槓桿</div>
-        <div class="ctl"><div class="ctl-row"><span>染缸數 <span class="tag">vat.n</span></span><b id="v-vat">15</b></div><input type="range" id="vat" min="8" max="22" step="1" value="15"></div>
-        <div class="ctl"><div class="ctl-row"><span>定型線數 <span class="tag">sten.n</span></span><b id="v-sten">2</b></div><input type="range" id="sten" min="1" max="4" step="1" value="2"></div>
-        <div class="ctl"><div class="ctl-row"><span>到單量 <span class="tag">λ×</span></span><b id="v-dem">1.0×</b></div><input type="range" id="dem" min="0.5" max="1.6" step="0.05" value="1"></div>
+        <div class="gl" data-i18n="grp_cap">產能槓桿</div>
+        <div class="ctl"><div class="ctl-row"><span data-i18n="lbl_vat">染缸數</span><b id="v-vat">15</b></div><input type="range" id="vat" min="8" max="22" step="1" value="15"></div>
+        <div class="ctl"><div class="ctl-row"><span data-i18n="lbl_sten">定型線數</span><b id="v-sten">2</b></div><input type="range" id="sten" min="1" max="4" step="1" value="2"></div>
+        <div class="ctl"><div class="ctl-row"><span data-i18n="lbl_dem">到單量</span><b id="v-dem">1.0×</b></div><input type="range" id="dem" min="0.5" max="1.6" step="0.05" value="1"></div>
       </div>
 
       <div class="grp">
-        <div class="gl">產品結構（推瓶頸漂移）</div>
-        <div class="ctl"><div class="ctl-row"><span>克重 GSM <span class="tag">薄↔厚</span></span><b id="v-gsm">中</b></div><input type="range" id="gsm" min="-40" max="90" step="5" value="0"></div>
-        <div class="ctl"><div class="ctl-row"><span>色深 <span class="tag">淺↔深</span></span><b id="v-dep">均</b></div><input type="range" id="dep" min="-1" max="1" step="0.1" value="0"></div>
-        <div class="ctl"><div class="ctl-row"><span>雙面占比 <span class="tag">織造壓力</span></span><b id="v-int">常</b></div><input type="range" id="int" min="0.4" max="3" step="0.1" value="1"></div>
+        <div class="gl" data-i18n="grp_mix">產品結構（推瓶頸漂移）</div>
+        <div class="ctl"><div class="ctl-row"><span data-i18n="lbl_gsm">克重 GSM</span><b id="v-gsm">中</b></div><input type="range" id="gsm" min="-40" max="90" step="5" value="0"></div>
+        <div class="ctl"><div class="ctl-row"><span data-i18n="lbl_dep">色深</span><b id="v-dep">均</b></div><input type="range" id="dep" min="-1" max="1" step="0.1" value="0"></div>
+        <div class="ctl"><div class="ctl-row"><span data-i18n="lbl_int">雙面占比</span><b id="v-int">常</b></div><input type="range" id="int" min="0.4" max="3" step="0.1" value="1"></div>
       </div>
 
       <div class="grp">
-        <div class="gl">圖例</div>
+        <div class="gl" data-i18n="grp_legend">圖例</div>
         <div class="legend">
-          <span><i style="background:#bf5a2f"></i>染色中</span><span><i style="background:#b8b0a0"></i>洗缸換色</span>
-          <span><i style="background:#d23b2a"></i>blocking</span><span><i style="background:#5b7a8a"></i>定型</span>
+          <span><i style="background:#bf5a2f"></i><span data-i18n="lg_dyeing">染色中</span></span><span><i style="background:#b8b0a0"></i><span data-i18n="lg_wash">洗缸換色</span></span>
+          <span><i style="background:#d23b2a"></i><span data-i18n="lg_block">堵缸</span></span><span><i style="background:#5b7a8a"></i><span data-i18n="lg_sten">定型</span></span>
         </div>
       </div>
     </aside>
 
     <section class="stage">
       <div class="floor-card">
-        <div class="floor-head"><span class="t">廠區地坪 · <em>織 → 染 → 定 → 成品</em></span><span class="m" id="cnt">在製 0</span></div>
+        <div class="floor-head"><span class="t"><span data-i18n="floorhead">廠區地坪</span> · <em data-i18n="floorflow">織 → 染 → 定 → 成品</em></span><span class="m" id="cnt"></span></div>
         <div class="floor-wrap"><canvas id="floor"></canvas></div>
       </div>
 
       <div class="nodes" id="nodes"></div>
-      <div class="insight" id="insight">調動槓桿，背景以同種子重算整線，這裡給你一句結論——尤其看瓶頸跑到哪個節點。</div>
+      <div class="insight" id="insight" data-i18n="ins_default">調動槓桿，背景以同種子重算整線，這裡給你一句結論——尤其看瓶頸跑到哪個節點。</div>
       <div class="kpis" id="kpis"></div>
 
       <div class="compare">
-        <div class="cmp-head"><span class="t">策略對照 · <em>同種子 · 跑兩天</em></span><span class="hint">同一條到單序列，只換配缸策略 / 加缸 / 加定型線</span></div>
-        <button class="btn wide" id="runCmp" style="background:var(--terra);color:#fff;border-color:var(--terra);margin-bottom:11px">▶ 跑對照表（智慧 / 傳統 / ＋3染缸 / ＋1定型線）</button>
-        <div id="cmpOut"><div class="cmp-empty">按上面：4 種策略各跑完整兩天，整廠 KPI 並排。會看到「砸染缸」常常輸給「對準瓶頸加定型線」或「換智慧配缸」。</div></div>
+        <div class="cmp-head"><span class="t"><span data-i18n="cmp_head">策略對照</span> · <em data-i18n="cmp_sub">同種子 · 跑兩天</em></span><span class="hint" data-i18n="cmp_hint">同一條到單序列，只換配缸策略 / 加缸 / 加定型線</span></div>
+        <button class="btn wide" id="runCmp" data-i18n="cmp_run" style="background:var(--terra);color:#fff;border-color:var(--terra);margin-bottom:11px">▶ 跑對照表（智慧 / 傳統 / ＋3染缸 / ＋1定型線）</button>
+        <div id="cmpOut"><div class="cmp-empty" data-i18n="cmp_empty">按上面：4 種策略各跑完整兩天，整廠 KPI 並排。</div></div>
       </div>
     </section>
   </div>
@@ -348,6 +378,131 @@ function metrics(S){const m=S.m,el=Math.max(1,S.t-S.par.clock.start),day=el/1440
 function runDays(par,seed,days){const S=newS(par,seed);const dt=par.clock.tick,end=days*1440;let g=0;while(S.t<end&&g++<400000)step(S,dt);return metrics(S);}
 
 /* ══════════════════════════════════════════════════════════════════
+   i18n — 中 / EN / 印尼（STR 字典 + t() + applyLang DOM 走查）
+   ══════════════════════════════════════════════════════════════════ */
+const STR={
+ zh:{brand:'OPS SIM ENGINE · 織染定垂直廠 · 染整廠',title:'織染定<em>生產模擬</em> · 染整廠',
+  sub:'<b>整條線多節點離散事件模擬</b>：織造→配缸→染色→對色→定型→成品，每節點各有產能。訂單帶 <b>構造·纖維·色深·克重</b> 四屬性，<b>瓶頸隨產品結構在「織↔染↔定」間自己漂移</b>。染色平行批次、定型連續單線，中間有限緩衝會把染缸 <b>堵住</b>。撥桿改模型重算；<b>同種子跑傳統 vs 智慧配缸出對照表</b>。',
+  ctlhead:'控制台 · 染整廠生產',grp_run:'運轉',grp_policy:'★ 配缸策略（核心對照）',grp_cap:'產能槓桿',grp_mix:'產品結構（推瓶頸漂移）',grp_legend:'圖例',
+  pause:'❚❚ 暫停',run:'▶ 運行',reset:'重置',cmp:'對照表',speed:'模擬速度',smart:'智慧配缸',trad:'傳統配缸',
+  hint_smart:'智慧：寧可缸短暫空等也要湊滿才開（↑裝載 ↓水 ↓洗缸）＋淺→深色序。',
+  hint_trad:'傳統：有單就開、趕交期硬開半缸（缸滿載卻 churn 小缸→多洗缸多耗水）。',
+  lbl_vat:'染缸數',lbl_sten:'定型線數',lbl_dem:'到單量',lbl_gsm:'克重 GSM',lbl_dep:'色深',lbl_int:'雙面占比',
+  lg_dyeing:'染色中',lg_wash:'洗缸換色',lg_block:'堵缸',lg_sten:'定型',floorhead:'廠區地坪',floorflow:'織 → 染 → 定 → 成品',wip:'在製',
+  n_knit:'織造 · 圓編',knit_sub:'胚布 kg/hr',n_plan:'配缸',plan_smart:'智慧·湊滿',plan_trad:'傳統·趕開',
+  n_dye:'染色 · 染缸',dye_sub:'平行批次',waiting_dye:'待染',n_qc:'對色',redye:'↺重染',n_dry:'烘乾',buffer:'緩衝',
+  n_sten:'定型 · 拉幅',sten_sub:'連續單線',waiting_cloth:'待布',n_done:'成品',done_sub:'入庫',vats_shipped:'缸出貨',
+  bottleneck:'瓶頸',blocked_s:'堵',greige_s:'胚',c_single:'單面',c_rib:'羅紋',c_inter:'雙面',fab_pes_s:'滌',fab_ny_s:'錦',
+  util_pct:'% 利用',util_sm:'util',
+  ns_knit:'胚布在製 {g}kg · 最忙：{c}',ns_dye:'待染 {q} 缸 · 裝載 {f}% · 洗缸 {w}/日',ns_dye_blk:' · ⚠️堵{b}h',ns_sten:'定型前緩衝 {f}/{c} 缸',
+  k_tput:'整廠日產',u_tpd:'噸/日',k_rft:'一次對色 RFT',k_fill:'缸裝載率',k_ontime:'準交率',k_water:'噸水',u_lkg:'L/kg',k_lead:'平均交期',u_hr:'hr',k_redye:'重染率',k_wip:'定型前WIP',u_vat:'缸',
+  cont:'連續生產',peakAM:'早班尖峰',peakPM:'午班尖峰',
+  ins_default:'調動槓桿，背景以同種子重算整線，這裡給你一句結論——尤其看瓶頸跑到哪個節點。',
+  ins_sten:'瓶頸在<b>定型</b>（連續單線，整廠產量節律器）。利用率 {u}%——這時<b>加染缸沒用</b>，要加定型線或減薄克重。',
+  ins_knit:'瓶頸跑到<b>織造·{c}</b>（{r}）。胚布補不上，染缸再多也<b>等胚空轉</b>——加該構造織機才對症。',
+  ins_knit_inter:'雙面 8.4kg/hr 最慢',ins_knit_other:'該構造織機不足',
+  ins_dye_trad:'瓶頸在<b>染缸</b>（利用率 {u}%）。傳統配缸裝載僅 {f}%、洗缸 {w} 次/日——換<b>智慧配缸</b>湊滿缸可省水省工提產。',
+  ins_dye_smart:'瓶頸在<b>染缸</b>（利用率 {u}%）。已是智慧配缸；要再提產加染缸或縮製程。',
+  ins_block:' ⚠️ 染缸 blocking <b>{b}h/2日</b>：定型前緩衝塞爆、染好的布卸不掉佔機。',
+  cmp_head:'策略對照',cmp_sub:'同種子 · 跑兩天',cmp_hint:'同一條到單序列，只換配缸策略 / 加缸 / 加定型線',
+  cmp_run:'▶ 跑對照表（智慧 / 傳統 / ＋3染缸 / ＋1定型線）',
+  cmp_empty:'按上面：4 種策略各跑完整兩天，整廠 KPI 並排。會看到「砸染缸」常常輸給「對準瓶頸加定型線」或「換智慧配缸」。',
+  cmp_cur_smart:'智慧配缸(目前)',cmp_cur_trad:'傳統配缸(目前)',cmp_trad:'傳統配缸',cmp_addvat:'＋3 染缸',cmp_addsten:'＋1 定型線',
+  ch_strat:'策略',ch_tput:'日產',ch_bn:'瓶頸',ch_rft:'RFT',ch_fill:'裝載',ch_ontime:'準交',ch_water:'噸水',ch_wash:'洗缸/日',ch_block:'堵h',
+  cmp_note1:'同種子 seed {s}，各跑 2 天。綠＝最高日產。',cmp_note2:'厚重深色時加定型線 > 加染缸；雙面爆單時瓶頸在織造，兩者都救不了。',
+  bn_knit:'織造',bn_dye:'染缸',bn_sten:'定型',
+  b_thin:'薄',b_mid:'中',b_thick:'偏厚',b_heavy:'厚重',d_light:'淺',d_even:'均',d_dark:'深',i_few:'少',i_normal:'常',i_many:'多',i_burst:'爆單'},
+ en:{brand:'OPS SIM ENGINE · VERTICAL TEXTILE MILL · DYEHOUSE',title:'Dyehouse <em>Line Sim</em>',
+  sub:'<b>Whole-line multi-node discrete-event simulation</b>: knit→batch-plan→dye→shade-match→stenter→finished goods, each node is capacity-bound. Orders carry <b>construction·fibre·shade·GSM</b>, so the <b>bottleneck drifts between knit↔dye↔set on its own</b> with the product mix. Dyeing is parallel batches, the stenter is a single continuous line, and a finite buffer can <b>block</b> the vats. Move a slider → the model recomputes; <b>the same seed runs traditional vs smart batch-planning side by side</b>.',
+  ctlhead:'Control · Dyehouse',grp_run:'Run',grp_policy:'★ Batch planning (key compare)',grp_cap:'Capacity levers',grp_mix:'Product mix (drives the bottleneck)',grp_legend:'Legend',
+  pause:'❚❚ Pause',run:'▶ Run',reset:'Reset',cmp:'Compare',speed:'Sim speed',smart:'Smart',trad:'Traditional',
+  hint_smart:'Smart: let a vat idle briefly to fill it before starting (↑fill ↓water ↓washes) + light→dark sequence.',
+  hint_trad:'Traditional: start on any order, force half-empty vats for due dates (busy vats but small loads → more washes, more water).',
+  lbl_vat:'Dye vats',lbl_sten:'Stenter lines',lbl_dem:'Order rate',lbl_gsm:'GSM weight',lbl_dep:'Shade depth',lbl_int:'Interlock share',
+  lg_dyeing:'Dyeing',lg_wash:'Wash/changeover',lg_block:'Blocked',lg_sten:'Stenter',floorhead:'Factory floor',floorflow:'Knit → Dye → Set → Goods',wip:'WIP',
+  n_knit:'Knitting',knit_sub:'greige kg/hr',n_plan:'Plan',plan_smart:'Smart·fill',plan_trad:'Trad·rush',
+  n_dye:'Dyeing · vats',dye_sub:'parallel batch',waiting_dye:'queue',n_qc:'Shade',redye:'↺redye',n_dry:'Dry',buffer:'buffer',
+  n_sten:'Stenter',sten_sub:'continuous',waiting_cloth:'idle',n_done:'Goods',done_sub:'shipped',vats_shipped:'lots out',
+  bottleneck:'BOTTLENECK',blocked_s:'BLK',greige_s:'gr',c_single:'Single',c_rib:'Rib',c_inter:'Interlock',fab_pes_s:'P',fab_ny_s:'N',
+  util_pct:'% util',util_sm:'util',
+  ns_knit:'greige WIP {g}kg · busiest: {c}',ns_dye:'queue {q} · fill {f}% · wash {w}/d',ns_dye_blk:' · ⚠️blk{b}h',ns_sten:'pre-stenter buffer {f}/{c}',
+  k_tput:'Mill output',u_tpd:'t/day',k_rft:'Right-first-time',k_fill:'Vat fill',k_ontime:'On-time',k_water:'Water',u_lkg:'L/kg',k_lead:'Lead time',u_hr:'hr',k_redye:'Redye rate',k_wip:'Pre-stenter WIP',u_vat:'lots',
+  cont:'24/7 running',peakAM:'AM peak',peakPM:'PM peak',
+  ins_default:'Move a lever — the line recomputes on the same seed and a one-line verdict appears here. Watch which node the bottleneck lands on.',
+  ins_sten:'Bottleneck is the <b>stenter</b> (single continuous line, the mill pace-setter). Util {u}% — <b>adding dye vats will not help</b>; add a stenter line or lighter fabric.',
+  ins_knit:'Bottleneck moved to <b>knitting·{c}</b> ({r}). Greige cannot keep up, so extra vats just <b>idle waiting for greige</b> — add machines for that construction.',
+  ins_knit_inter:'interlock 8.4kg/hr is slowest',ins_knit_other:'too few machines for it',
+  ins_dye_trad:'Bottleneck is the <b>dye vats</b> (util {u}%). Traditional planning fills only {f}%, {w} washes/day — switch to <b>smart planning</b> to fill vats, save water & labour, ship more.',
+  ins_dye_smart:'Bottleneck is the <b>dye vats</b> (util {u}%). Already smart planning; to go higher add vats or shorten the cycle.',
+  ins_block:' ⚠️ Vat blocking <b>{b}h/2d</b>: the pre-stenter buffer is full, dyed cloth cannot unload and ties up vats.',
+  cmp_head:'Strategy compare',cmp_sub:'same seed · 2 days',cmp_hint:'Same order stream, only the planning / +vats / +stenter changes',
+  cmp_run:'▶ Run compare (Smart / Trad / +3 vats / +1 stenter)',
+  cmp_empty:'Tap above: 4 strategies each run a full 2 days, mill KPIs side by side. You will see "just add vats" often loses to "fix the real bottleneck" or "switch to smart planning".',
+  cmp_cur_smart:'Smart (current)',cmp_cur_trad:'Traditional (current)',cmp_trad:'Traditional',cmp_addvat:'+3 vats',cmp_addsten:'+1 stenter',
+  ch_strat:'Strategy',ch_tput:'Output',ch_bn:'Bottleneck',ch_rft:'RFT',ch_fill:'Fill',ch_ontime:'On-time',ch_water:'Water',ch_wash:'Wash/d',ch_block:'Blk h',
+  cmp_note1:'Same seed {s}, 2 days each. Green = highest output.',cmp_note2:'Heavy/dark: +stenter beats +vats; on an interlock surge the bottleneck is knitting and neither helps.',
+  bn_knit:'Knit',bn_dye:'Dye',bn_sten:'Stenter',
+  b_thin:'Thin',b_mid:'Mid',b_thick:'Heavy-ish',b_heavy:'Heavy',d_light:'Light',d_even:'Even',d_dark:'Dark',i_few:'Few',i_normal:'Normal',i_many:'Many',i_burst:'Surge'},
+ id:{brand:'OPS SIM ENGINE · PABRIK TEKSTIL VERTIKAL · PENCELUPAN',title:'Simulasi <em>Lini Celup</em>',
+  sub:'<b>Simulasi peristiwa diskret multi-node satu lini penuh</b>: rajut→atur batch→celup→cocok warna→stenter→barang jadi, tiap node punya kapasitas. Order membawa <b>konstruksi·serat·kedalaman warna·gramasi</b>, jadi <b>hambatan berpindah sendiri antara rajut↔celup↔stenter</b> mengikuti jenis produk. Pencelupan batch paralel, stenter satu jalur kontinu, penyangga terbatas bisa <b>memblokir</b> tangki. Geser slider → model dihitung ulang; <b>seed sama membandingkan atur batch tradisional vs cerdas</b>.',
+  ctlhead:'Kontrol · Pabrik Celup',grp_run:'Jalan',grp_policy:'★ Atur batch (banding utama)',grp_cap:'Tuas kapasitas',grp_mix:'Jenis produk (geser hambatan)',grp_legend:'Legenda',
+  pause:'❚❚ Jeda',run:'▶ Jalan',reset:'Set ulang',cmp:'Banding',speed:'Kecepatan',smart:'Cerdas',trad:'Tradisional',
+  hint_smart:'Cerdas: biarkan tangki menunggu sebentar agar penuh sebelum jalan (↑muat ↓air ↓cuci) + urut terang→gelap.',
+  hint_trad:'Tradisional: jalan begitu ada order, paksa tangki separuh demi tenggat (tangki sibuk tapi muat sedikit → banyak cuci, boros air).',
+  lbl_vat:'Jml tangki',lbl_sten:'Jalur stenter',lbl_dem:'Laju order',lbl_gsm:'Gramasi',lbl_dep:'Kedalaman warna',lbl_int:'Porsi interlock',
+  lg_dyeing:'Mencelup',lg_wash:'Cuci tangki',lg_block:'Terblokir',lg_sten:'Stenter',floorhead:'Lantai pabrik',floorflow:'Rajut → Celup → Stenter → Jadi',wip:'Proses',
+  n_knit:'Rajut · Bundar',knit_sub:'mentah kg/jam',n_plan:'Atur',plan_smart:'Cerdas·penuh',plan_trad:'Trad·buru',
+  n_dye:'Celup · Tangki',dye_sub:'batch paralel',waiting_dye:'antri',n_qc:'Warna',redye:'↺ulang',n_dry:'Kering',buffer:'penyangga',
+  n_sten:'Stenter',sten_sub:'kontinu',waiting_cloth:'kosong',n_done:'Jadi',done_sub:'kirim',vats_shipped:'lot keluar',
+  bottleneck:'HAMBATAN',blocked_s:'BLK',greige_s:'mt',c_single:'Single',c_rib:'Rib',c_inter:'Interlock',fab_pes_s:'P',fab_ny_s:'N',
+  util_pct:'% util',util_sm:'util',
+  ns_knit:'mentah WIP {g}kg · tersibuk: {c}',ns_dye:'antri {q} · muat {f}% · cuci {w}/h',ns_dye_blk:' · ⚠️blk{b}j',ns_sten:'penyangga pra-stenter {f}/{c}',
+  k_tput:'Output pabrik',u_tpd:'t/hari',k_rft:'Sekali jadi (RFT)',k_fill:'Muat tangki',k_ontime:'Tepat waktu',k_water:'Air',u_lkg:'L/kg',k_lead:'Lead time',u_hr:'jam',k_redye:'Celup ulang',k_wip:'WIP pra-stenter',u_vat:'lot',
+  cont:'jalan 24/7',peakAM:'puncak pagi',peakPM:'puncak siang',
+  ins_default:'Geser tuas — lini dihitung ulang pada seed sama dan kesimpulan satu baris muncul di sini. Perhatikan node mana yang jadi hambatan.',
+  ins_sten:'Hambatan di <b>stenter</b> (satu jalur kontinu, penentu laju pabrik). Util {u}% — <b>menambah tangki tak menolong</b>; tambah jalur stenter atau gramasi lebih tipis.',
+  ins_knit:'Hambatan pindah ke <b>rajut·{c}</b> ({r}). Kain mentah tak terkejar, tangki tambahan cuma <b>menganggur menunggu mentah</b> — tambah mesin untuk konstruksi itu.',
+  ins_knit_inter:'interlock 8.4kg/jam paling lambat',ins_knit_other:'mesinnya kurang',
+  ins_dye_trad:'Hambatan di <b>tangki celup</b> (util {u}%). Atur tradisional cuma muat {f}%, {w} cuci/hari — pakai <b>atur cerdas</b> agar tangki penuh, hemat air & tenaga, kirim lebih banyak.',
+  ins_dye_smart:'Hambatan di <b>tangki celup</b> (util {u}%). Sudah atur cerdas; untuk naik lagi tambah tangki atau perpendek siklus.',
+  ins_block:' ⚠️ Tangki terblokir <b>{b}j/2h</b>: penyangga pra-stenter penuh, kain tercelup tak bisa keluar dan menahan tangki.',
+  cmp_head:'Banding strategi',cmp_sub:'seed sama · 2 hari',cmp_hint:'Aliran order sama, hanya atur batch / +tangki / +stenter yang berubah',
+  cmp_run:'▶ Jalankan banding (Cerdas / Trad / +3 tangki / +1 stenter)',
+  cmp_empty:'Tekan di atas: 4 strategi masing-masing jalan 2 hari penuh, KPI pabrik berdampingan. Akan terlihat "tambah tangki saja" sering kalah dari "perbaiki hambatan asli" atau "pakai atur cerdas".',
+  cmp_cur_smart:'Cerdas (kini)',cmp_cur_trad:'Tradisional (kini)',cmp_trad:'Tradisional',cmp_addvat:'+3 tangki',cmp_addsten:'+1 stenter',
+  ch_strat:'Strategi',ch_tput:'Output',ch_bn:'Hambatan',ch_rft:'RFT',ch_fill:'Muat',ch_ontime:'Tepat',ch_water:'Air',ch_wash:'Cuci/h',ch_block:'Blk j',
+  cmp_note1:'Seed sama {s}, 2 hari masing-masing. Hijau = output tertinggi.',cmp_note2:'Berat/gelap: +stenter > +tangki; saat interlock melonjak hambatan di rajut dan keduanya tak menolong.',
+  bn_knit:'Rajut',bn_dye:'Celup',bn_sten:'Stenter',
+  b_thin:'Tipis',b_mid:'Sedang',b_thick:'Agak tebal',b_heavy:'Tebal',d_light:'Terang',d_even:'Rata',d_dark:'Gelap',i_few:'Sedikit',i_normal:'Normal',i_many:'Banyak',i_burst:'Lonjak'}
+};
+let LANG='zh';try{const sv=localStorage.getItem('dyesim.lang');if(sv&&STR[sv])LANG=sv;}catch(e){}
+const t=k=>(STR[LANG]&&STR[LANG][k]!=null)?STR[LANG][k]:(STR.zh[k]!=null?STR.zh[k]:k);
+const tf=(k,o)=>t(k).replace(/\{(\w+)\}/g,(m,p)=>o[p]!=null?o[p]:m);
+const cName=k=>t('c_'+k);
+function applyLang(){
+  document.documentElement.lang=LANG==='zh'?'zh-Hant':LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>el.innerHTML=t(el.dataset.i18nHtml));
+  $('#langNow').textContent={zh:'中',en:'EN',id:'ID'}[LANG];
+  document.querySelectorAll('#langPop [data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  refreshLabels();paintKPI();paintNodes();updateInsight();
+  if(cmpShown)renderCmp(); render(S,performance.now());
+}
+function setLang(c){if(!STR[c])return;LANG=c;try{localStorage.setItem('dyesim.lang',c);}catch(e){}$('#langPop').classList.remove('on');applyLang();}
+const gsmBand=v=>v<=-25?'b_thin':v<=10?'b_mid':v<=50?'b_thick':'b_heavy';
+const depBand=v=>v<=-0.4?'d_light':v<0.4?'d_even':'d_dark';
+const intBand=v=>v<=0.7?'i_few':v<1.4?'i_normal':v<2.2?'i_many':'i_burst';
+function refreshLabels(){
+  $('#v-spd').textContent=spd+'×';$('#v-vat').textContent=par.vat.n;$('#v-sten').textContent=par.sten.n;$('#v-dem').textContent=par._demand.toFixed(2)+'×';
+  $('#v-gsm').textContent=t(gsmBand(par.mix.gsmShift));$('#v-dep').textContent=t(depBand(par.mix.depthBias));$('#v-int').textContent=t(intBand(par.mix.interShare));
+  $('#play').textContent=running?t('pause'):t('run');$('#polyHint').textContent=t(par.policy.mode==='smart'?'hint_smart':'hint_trad');
+}
+// 重染迴圈視覺：bezier 取點 + 事件 token
+function bez(p){const A=[0.668,0.30],B=[0.58,0.42],C=[0.44,-0.02],D=[0.49,0.055],u=1-p;
+  return [u*u*u*A[0]+3*u*u*p*B[0]+3*u*p*p*C[0]+p*p*p*D[0], u*u*u*A[1]+3*u*u*p*B[1]+3*u*p*p*C[1]+p*p*p*D[1]];}
+let redyeSeen=0, redyeTok=[];
+
+/* ══════════════════════════════════════════════════════════════════
    RENDERER — 廠區地坪（節點模組 + 流動）
    ══════════════════════════════════════════════════════════════════ */
 const cv=$('#floor'),g=cv.getContext('2d');let W=900,H=506,DPR=Math.min(2,window.devicePixelRatio||1);
@@ -363,7 +518,7 @@ function panel(x,y,w,h,title,sub,hot){
   g.fillStyle=hot?'#d23b2a':'#9a8f7d';g.font='700 '+Math.max(9,W*0.0108)+'px '+FAM();g.textAlign='left';
   g.fillText(title,X(x)+7,Y(y)+Math.max(12,W*0.016));
   if(sub){g.fillStyle='#b6aa95';g.font='600 '+Math.max(8,W*0.0086)+'px '+FAM();g.fillText(sub,X(x)+7,Y(y)+Math.max(24,W*0.029));}
-  if(hot){g.fillStyle='#d23b2a';rr(X(x+w)-X(0.052),Y(y)+4,X(0.046),Y(0.045),4);g.fill();g.fillStyle='#fff';g.font='700 '+Math.max(7,W*0.0082)+'px '+FAM();g.textAlign='center';g.fillText('瓶頸',X(x+w)-X(0.029),Y(y)+Math.max(13,W*0.018));g.textAlign='left';}
+  if(hot){g.fillStyle='#d23b2a';g.beginPath();g.arc(X(x+w)-Math.max(8,W*0.011),Y(y)+Math.max(9,W*0.012),Math.max(3.2,W*0.0048),0,TAU);g.fill();}
 }
 function arrow(x0,y,x1){g.strokeStyle='#d9cdb6';g.lineWidth=2;g.beginPath();g.moveTo(X(x0),Y(y));g.lineTo(X(x1),Y(y));g.stroke();
   g.fillStyle='#d9cdb6';g.beginPath();g.moveTo(X(x1),Y(y));g.lineTo(X(x1)-7,Y(y)-4);g.lineTo(X(x1)-7,Y(y)+4);g.fill();}
@@ -371,17 +526,17 @@ function arrow(x0,y,x1){g.strokeStyle='#d9cdb6';g.lineWidth=2;g.beginPath();g.mo
 function render(S,T){
   g.clearRect(0,0,W,H);g.fillStyle='#efe7d6';g.fillRect(0,0,W,H);
   g.save();g.globalAlpha=.45;g.strokeStyle='#e7ddc8';g.lineWidth=8;for(let i=-H;i<W;i+=24){g.beginPath();g.moveTo(i,0);g.lineTo(i+H,H);g.stroke();}g.restore();
-  const U=nodeUtil(S),bn=metrics(S).bottleneck;
+  const M=metrics(S),U=M.util,bn=M.bottleneck;
 
   // flow arrows
   [[0.165,0.225],[0.30,0.345],[0.625,0.66],[0.715,0.745]].forEach(([a,b])=>arrow(a,0.52,b));
 
   // ── 1 織造 ──
-  panel(0.01,0.05,0.155,0.9,'織造 · 圓編','胚布 kg/hr',bn==='knit');
+  panel(0.01,0.05,0.155,0.9,t('n_knit'),t('knit_sub'),bn==='knit');
   CONSTR.forEach((c,i)=>{const y=0.16+i*0.265, n=S.par.knit.machines[c.key]||0;
     const cap=(n)*c.knit/60*Math.max(1,S.m.total), u=cap?Math.min(1,S.m.knitKg[c.key]/cap):0;
     g.fillStyle='#2c2620';g.font='700 '+Math.max(8,W*0.0094)+'px '+FAM();g.textAlign='left';
-    g.fillText(CN[c.key]+' ×'+n,X(0.022),Y(y));
+    g.fillText(cName(c.key)+' ×'+n,X(0.022),Y(y));
     // machine dots
     const cols=6;for(let k=0;k<Math.min(n,18);k++){const cx=0.022+(k%cols)*0.022,cy=y+0.028+((k/cols)|0)*0.022;
       g.beginPath();g.arc(X(cx),Y(cy),Math.max(2.4,W*0.0042),0,TAU);
@@ -390,11 +545,11 @@ function render(S,T){
     let greige=0;for(const[,b]of S.buckets)if(b.constr===c.key)greige+=b.kg;
     const gy=y+0.115;rr(X(0.022),Y(gy),X(0.12),Y(0.018),3);g.fillStyle='#ece2cf';g.fill();
     rr(X(0.022),Y(gy),X(0.12)*clamp(0,1,greige/1200),Y(0.018),3);g.fillStyle='#c9b99a';g.fill();
-    g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.0078)+'px '+FAM();g.fillText('胚 '+Math.round(greige)+'kg',X(0.024),Y(gy)-2);
+    g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.0078)+'px '+FAM();g.fillText(t('greige_s')+' '+Math.round(greige)+'kg',X(0.024),Y(gy)-2);
   });
 
   // ── 2 配缸 ──
-  panel(0.225,0.05,0.075,0.9,'配缸','湊缸',false);
+  panel(0.225,0.05,0.075,0.9,t('n_plan'),'',false);
   const buckets=[...S.buckets.values()].filter(b=>b.kg>0).sort((a,b)=>b.kg-a.kg).slice(0,9);
   buckets.forEach((b,i)=>{const bx=0.235+( i%2)*0.034, by=0.10+((i/2)|0)*0.165;
     const f=clamp(0,1,b.kg/S.par.vat.cap);
@@ -402,10 +557,10 @@ function render(S,T){
     rr(X(bx),Y(by+0.13*(1-f)),X(0.028),Y(0.13*f),3);g.fillStyle=b.col;g.fill();
     if(b.fiber==='ny'){g.strokeStyle='rgba(91,122,138,.9)';g.lineWidth=1.4;rr(X(bx),Y(by),X(0.028),Y(0.13),3);g.stroke();}
   });
-  g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.008)+'px '+FAM();g.textAlign='left';g.fillText((S.par.policy.mode==='smart'?'智慧·湊滿':'傳統·趕開'),X(0.232),Y(0.92));
+  g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.008)+'px '+FAM();g.textAlign='left';g.fillText((S.par.policy.mode==='smart'?t('plan_smart'):t('plan_trad')),X(0.232),Y(0.92));
 
   // ── 3 染缸 farm ──
-  panel(0.345,0.05,0.28,0.9,'染色 · 染缸','平行批次',bn==='dye');
+  panel(0.345,0.05,0.28,0.9,t('n_dye'),t('dye_sub'),bn==='dye');
   const nV=S.vats.length, cols=Math.min(5,nV), rows=Math.ceil(nV/cols);
   const ax=0.358,aw=0.255,ay=0.115,ah=0.80, cw=aw/cols, ch=ah/rows;
   S.vats.forEach((v,i)=>{const c=i%cols,r=(i/cols)|0, x=ax+c*cw+cw*0.5, y=ay+r*ch+ch*0.5;
@@ -426,25 +581,39 @@ function render(S,T){
         g.beginPath();g.arc(X(x),Y(y),rad+2,-Math.PI/2,-Math.PI/2+TAU*prog);g.strokeStyle='#bf5a2f';g.lineWidth=2.4;g.stroke();}
       g.fillStyle=v.phase==='wash'?'#5a5246':(lot.depth>0.55?'#fff':'#2c2620');
       g.font='700 '+Math.max(6,rad*0.34)+'px '+FAM();g.textAlign='center';g.textBaseline='middle';
-      g.fillText(v.lot.fiber==='ny'?'錦':'滌',X(x),Y(y));g.textBaseline='alphabetic';
+      g.fillText(v.lot.fiber==='ny'?t('fab_ny_s'):t('fab_pes_s'),X(x),Y(y));g.textBaseline='alphabetic';
     } else if(v.blocked){g.beginPath();g.arc(X(x),Y(y),rad*0.82,0,TAU);g.fillStyle=v.lot?v.lot.col:'#d23b2a';g.fill();
-      g.fillStyle='#d23b2a';g.font='700 '+Math.max(6,rad*0.3)+'px '+FAM();g.textAlign='center';g.textBaseline='middle';g.fillText('堵',X(x),Y(y));g.textBaseline='alphabetic';}
+      g.fillStyle='#d23b2a';g.font='700 '+Math.max(6,rad*0.3)+'px '+FAM();g.textAlign='center';g.textBaseline='middle';g.fillText(t('blocked_s'),X(x),Y(y));g.textBaseline='alphabetic';}
   });
   g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.0084)+'px '+FAM();g.textAlign='left';
-  g.fillText('待染 '+S.qDye.length+' 缸',X(0.358),Y(0.93));
+  g.fillText(t('waiting_dye')+' '+S.qDye.length,X(0.358),Y(0.93));
 
-  // ── 4 對色 + 烘乾緩衝 ──
-  panel(0.66,0.05,0.055,0.42,'對色','RFT',false);
-  // redye loop arrow
-  g.strokeStyle='rgba(210,59,42,.5)';g.lineWidth=1.6;g.beginPath();g.moveTo(X(0.665),Y(0.30));g.bezierCurveTo(X(0.60),Y(0.40),X(0.45),Y(0.0),X(0.49),Y(0.06));g.stroke();
-  g.fillStyle='#d23b2a';g.font='600 '+Math.max(7,W*0.008)+'px '+FAM();g.textAlign='center';g.fillText('↺重染',X(0.62),Y(0.16));
-  panel(0.66,0.5,0.055,0.45,'烘乾','緩衝',false);
+  // ── 4 對色 + 重染迴圈（活的：marching dash 速度∝重染率 + 事件 token）+ 烘乾 ──
+  panel(0.66,0.05,0.055,0.42,t('n_qc'),'RFT',false);
+  const redyeR=M.redyeR;
+  if(S.m.redye<redyeSeen)redyeSeen=S.m.redye;                       // reset 後歸零
+  while(S.m.redye>redyeSeen){redyeSeen++;redyeTok.push(T);if(redyeTok.length>10)redyeTok.shift();}
+  const rflow=clamp(0,1,redyeR/26);
+  g.save();
+  g.strokeStyle='rgba(210,59,42,'+(0.14+rflow*0.5).toFixed(3)+')';g.lineWidth=1.3+rflow*1.4;
+  g.setLineDash([5,6]);g.lineDashOffset=-((T*0.04*(0.4+rflow*2.6))%2000);
+  g.beginPath();let p0=bez(0);g.moveTo(X(p0[0]),Y(p0[1]));
+  for(let p=0.04;p<=1.0001;p+=0.04){const q=bez(p);g.lineTo(X(q[0]),Y(q[1]));}g.stroke();
+  g.setLineDash([]);
+  for(let i=redyeTok.length-1;i>=0;i--){const age=(T-redyeTok[i])/1100;if(age>1){redyeTok.splice(i,1);continue;}
+    const q=bez(age),rr2=Math.max(2.4,W*0.004);
+    g.beginPath();g.arc(X(q[0]),Y(q[1]),rr2,0,TAU);g.fillStyle='#d23b2a';g.fill();
+    g.beginPath();g.arc(X(q[0]),Y(q[1]),rr2+3,0,TAU);g.strokeStyle='rgba(210,59,42,'+(0.5*(1-age)).toFixed(2)+')';g.lineWidth=1.4;g.stroke();}
+  g.restore();
+  g.fillStyle=redyeR>2?'#d23b2a':'#b6aa95';g.font='600 '+Math.max(7,W*0.0086)+'px '+FAM();g.textAlign='center';
+  g.fillText(t('redye')+' '+redyeR.toFixed(0)+'%',X(0.6),Y(0.155));
+  panel(0.66,0.5,0.055,0.45,t('n_dry'),t('buffer'),false);
   const fbN=S.fb.length;g.fillStyle=fbN>=S.par.buf.cap?'#d23b2a':'#c9b99a';g.textAlign='center';
   g.font='800 '+Math.max(11,W*0.016)+'px '+FAM();g.fillText(fbN+'',X(0.6875),Y(0.72));
   g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.008)+'px '+FAM();g.fillText('/'+S.par.buf.cap,X(0.6875),Y(0.78));
 
   // ── 5 定型 stenter ──
-  panel(0.745,0.05,0.13,0.9,'定型 · 拉幅','連續單線',bn==='sten');
+  panel(0.745,0.05,0.13,0.9,t('n_sten'),t('sten_sub'),bn==='sten');
   S.stenL.forEach((L,i)=>{const y=0.14+i*(0.78/Math.max(1,S.stenL.length));const bh=Math.min(0.10,0.62/S.stenL.length);
     rr(X(0.755),Y(y),X(0.11),Y(bh),4);g.fillStyle='#e7ddc8';g.fill();g.strokeStyle='#d4c6ad';g.lineWidth=1;g.stroke();
     // belt segments
@@ -452,17 +621,17 @@ function render(S,T){
     if(L.busy){const prog=1-clamp(0,1,L.tLeft/Math.max(1,L.svc));
       for(let s=-1;s<6;s++){const sx=0.755+((s*0.022+(T*0.00018)%0.022));g.fillStyle=L.lot.col;rr(X(sx),Y(y)+2,X(0.014),Y(bh)-4,2);g.fill();}
       g.fillStyle='#5b7a8a';rr(X(0.755),Y(y+bh)-3,X(0.11)*prog,2,1);g.fill();}
-    else{g.fillStyle='#b6aa95';g.font='600 '+Math.max(7,W*0.008)+'px '+FAM();g.textAlign='center';g.fillText('待布',X(0.81),Y(y+bh*0.6));}
+    else{g.fillStyle='#b6aa95';g.font='600 '+Math.max(7,W*0.008)+'px '+FAM();g.textAlign='center';g.fillText(t('waiting_cloth'),X(0.81),Y(y+bh*0.6));}
     g.restore();
   });
 
   // ── 6 成品 ──
-  panel(0.875,0.05,0.115,0.9,'成品','入庫',false);
+  panel(0.875,0.05,0.115,0.9,t('n_done'),t('done_sub'),false);
   const recent=S.shipped.slice(-24);
   recent.forEach((s,i)=>{const c=i%4,r=(i/4)|0,x=0.888+c*0.026,y=0.78-r*0.052;
     rr(X(x),Y(y),X(0.02),Y(0.04),2);g.fillStyle=s.col;g.fill();g.strokeStyle='rgba(0,0,0,.08)';g.lineWidth=.8;g.stroke();});
   g.fillStyle='#bf5a2f';g.font='800 '+Math.max(12,W*0.018)+'px '+FAM();g.textAlign='center';g.fillText(S.m.lotsShip+'',X(0.9325),Y(0.16));
-  g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.0086)+'px '+FAM();g.fillText('缸出貨',X(0.9325),Y(0.20));
+  g.fillStyle='#9a8f7d';g.font='600 '+Math.max(7,W*0.0086)+'px '+FAM();g.fillText(t('vats_shipped'),X(0.9325),Y(0.20));
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -477,85 +646,94 @@ function rebuildMachines(){ // 缸數/定型線 即時增減（保留忙碌的�
 }
 function reinit(){S=newS(par,SEED);}
 
-const BASE=runDays(cfg(),SEED,2);
 function updateInsight(){
   const k=runDays(par,SEED,2), u=k.util;
-  const bnName=k.bottleneck==='knit'?('織造('+CN[u.knitNode]+')'):k.bottleneck==='dye'?'染缸':'定型';
   let ins;
-  const dT=k.tput-BASE.tput, pct=BASE.tput?(dT/BASE.tput*100):0;
-  if(k.bottleneck==='sten') ins=`瓶頸在<b>定型</b>（連續單線，整廠產量節律器）。利用率 ${(u.sten*100).toFixed(0)}%——這時<b>加染缸沒用</b>，要加定型線或減薄克重。`;
-  else if(k.bottleneck==='knit') ins=`瓶頸跑到<b>織造·${CN[u.knitNode]}</b>（${u.knitNode==='inter'?'雙面 8.4kg/hr 最慢':'該構造織機不足'}）。胚布補不上，染缸再多也<b>等胚空轉</b>——加該構造織機才對症。`;
-  else ins=`瓶頸在<b>染缸</b>（利用率 ${(u.dye*100).toFixed(0)}%）。${par.policy.mode==='trad'?'傳統配缸裝載僅 '+k.fill.toFixed(0)+'%、洗缸 '+k.washes+' 次/日——換<b>智慧配缸</b>湊滿缸可省水省工提產。':'已是智慧配缸；要再提產加染缸或縮製程。'}`;
-  if(k.vatBlockH>3) ins+=` ⚠️ 染缸 blocking <b>${k.vatBlockH.toFixed(0)}h/2日</b>：定型前緩衝塞爆、染好的布卸不掉佔機。`;
+  if(k.bottleneck==='sten') ins=tf('ins_sten',{u:(u.sten*100).toFixed(0)});
+  else if(k.bottleneck==='knit') ins=tf('ins_knit',{c:cName(u.knitNode),r:t(u.knitNode==='inter'?'ins_knit_inter':'ins_knit_other')});
+  else ins=tf(par.policy.mode==='trad'?'ins_dye_trad':'ins_dye_smart',{u:(u.dye*100).toFixed(0),f:k.fill.toFixed(0),w:k.washes});
+  if(k.vatBlockH>3) ins+=tf('ins_block',{b:k.vatBlockH.toFixed(0)});
   $('#insight').innerHTML=ins;
 }
 let _it; function scheduleInsight(){clearTimeout(_it);_it=setTimeout(updateInsight,160);}
 
 function paintNodes(){const k=metrics(S),u=k.util;
   const bar=(v,hot)=>`<div class="ubar"><i style="width:${Math.min(100,v*100).toFixed(0)}%;background:${hot?'var(--red)':v>0.9?'var(--warn)':'var(--terra)'}"></i></div>`;
-  const node=(key,title,val,unit,uv,sub)=>{const hot=k.bottleneck===key;
-    const right=hot?'<span class="bntag">瓶頸</span>':('<span style="font:700 9px var(--sans);color:var(--muted)">util '+(uv*100).toFixed(0)+'%</span>');
+  const node=(key,title,uv,sub)=>{const hot=k.bottleneck===key;
+    const right=hot?`<span class="bntag">${t('bottleneck')}</span>`:`<span style="font:700 9px var(--sans);color:var(--muted)">${t('util_sm')} ${(uv*100).toFixed(0)}%</span>`;
     return `<div class="node ${hot?'bn':''}"><div class="nt"><span>${title}</span>${right}</div>
-    <div class="nv">${val}<small> ${unit}</small></div>${bar(uv,hot)}<div class="nsub">${sub}</div></div>`;};
+    <div class="nv">${(uv*100).toFixed(0)}<small> ${t('util_pct')}</small></div>${bar(uv,hot)}<div class="nsub">${sub}</div></div>`;};
   let greige=0;for(const[,b]of S.buckets)greige+=b.kg;
+  const blk=k.vatBlockH>2?tf('ns_dye_blk',{b:k.vatBlockH.toFixed(0)}):'';
   $('#nodes').innerHTML=
-    node('knit','織造 · 圓編', (u.knit*100).toFixed(0),'% 利用', u.knit, `胚布在製 ${Math.round(greige)}kg · 最忙：${CN[u.knitNode]}`)+
-    node('dye','染色 · 染缸', (u.dye*100).toFixed(0),'% 利用', u.dye, `待染 ${S.qDye.length} 缸 · 裝載 ${k.fill.toFixed(0)}% · 洗缸 ${k.washes}/日${k.vatBlockH>2?' · ⚠️堵'+k.vatBlockH.toFixed(0)+'h':''}`)+
-    node('sten','定型 · 拉幅', (u.sten*100).toFixed(0),'% 利用', u.sten, `定型前緩衝 ${S.fb.length}/${par.buf.cap} 缸`);
+    node('knit',t('n_knit'),u.knit,tf('ns_knit',{g:Math.round(greige),c:cName(u.knitNode)}))+
+    node('dye',t('n_dye'),u.dye,tf('ns_dye',{q:S.qDye.length,f:k.fill.toFixed(0),w:k.washes})+blk)+
+    node('sten',t('n_sten'),u.sten,tf('ns_sten',{f:S.fb.length,c:par.buf.cap}));
 }
 function fmtClock(t){const d=((t/1440)|0)+1,mm=t%1440,h=(mm/60)|0,m=(mm%60)|0;return 'D'+d+' '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 function paintKPI(){const k=metrics(S);
   $('#kpis').innerHTML=[
-    ['整廠日產',k.tput.toFixed(1),'噸/日',k.tput<4?'warn':'ok'],
-    ['一次對色 RFT',k.rft.toFixed(0),'%',k.rft<65?'warn':k.rft>85?'ok':''],
-    ['缸裝載率',k.fill.toFixed(0),'%',k.fill<45?'warn':k.fill>75?'ok':''],
-    ['準交率',k.onTime.toFixed(0),'%',k.onTime<40?'warn':k.onTime>70?'ok':''],
-    ['噸水',k.waterKg.toFixed(0),'L/kg',k.waterKg>110?'warn':k.waterKg<70?'ok':''],
-    ['平均交期',k.leadH.toFixed(1),'hr',''],
-    ['重染率',k.redyeR.toFixed(0),'%',k.redyeR>30?'warn':''],
-    ['定型前WIP',S.fb.length,'缸',S.fb.length>=par.buf.cap?'warn':''],
-  ].map(([t,v,u,c])=>`<div class="kpi ${c}"><div class="kt">${t}</div><div class="kv">${v}<small> ${u}</small></div></div>`).join('');
-  $('#cnt').textContent='在製 '+k.wip+' 缸 · '+fmtClock(S.t);
-  const tod=(S.t%1440)/60;$('#clock').innerHTML=fmtClock(S.t)+' <small>'+(tod>=8&&tod<11?'早班尖峰':tod>=14&&tod<17?'午班尖峰':'連續生產')+'</small>';
+    [t('k_tput'),k.tput.toFixed(1),t('u_tpd'),k.tput<4?'warn':'ok'],
+    [t('k_rft'),k.rft.toFixed(0),'%',k.rft<65?'warn':k.rft>85?'ok':''],
+    [t('k_fill'),k.fill.toFixed(0),'%',k.fill<45?'warn':k.fill>75?'ok':''],
+    [t('k_ontime'),k.onTime.toFixed(0),'%',k.onTime<40?'warn':k.onTime>70?'ok':''],
+    [t('k_water'),k.waterKg.toFixed(0),t('u_lkg'),k.waterKg>110?'warn':k.waterKg<70?'ok':''],
+    [t('k_lead'),k.leadH.toFixed(1),t('u_hr'),''],
+    [t('k_redye'),k.redyeR.toFixed(0),'%',k.redyeR>30?'warn':''],
+    [t('k_wip'),S.fb.length,t('u_vat'),S.fb.length>=par.buf.cap?'warn':''],
+  ].map(([tt,v,uu,c])=>`<div class="kpi ${c}"><div class="kt">${tt}</div><div class="kv">${v}<small> ${uu}</small></div></div>`).join('');
+  $('#cnt').textContent=t('wip')+' '+k.wip+' '+t('u_vat')+' · '+fmtClock(S.t);
+  const tod=(S.t%1440)/60;$('#clock').innerHTML=fmtClock(S.t)+' <small>'+(tod>=8&&tod<11?t('peakAM'):tod>=14&&tod<17?t('peakPM'):t('cont'))+'</small>';
 }
 
 /* controls */
 $('#spd').addEventListener('input',e=>{spd=parseInt(e.target.value);$('#v-spd').textContent=spd+'×';});
 function setPolicy(m){par.policy.mode=m;$('#pSmart').classList.toggle('on',m==='smart');$('#pTrad').classList.toggle('on',m==='trad');
-  $('#polyHint').textContent=m==='smart'?'智慧：寧可缸短暫空等也要湊滿才開（↑裝載 ↓水 ↓洗缸）＋淺→深色序。':'傳統：有單就開、趕交期硬開半缸（缸滿載卻 churn 小缸→多洗缸多耗水）。';scheduleInsight();}
+  $('#polyHint').textContent=t(m==='smart'?'hint_smart':'hint_trad');scheduleInsight();}
 $('#pSmart').addEventListener('click',()=>setPolicy('smart'));
 $('#pTrad').addEventListener('click',()=>setPolicy('trad'));
 $('#vat').addEventListener('input',e=>{par.vat.n=parseInt(e.target.value);$('#v-vat').textContent=par.vat.n;rebuildMachines();scheduleInsight();});
 $('#sten').addEventListener('input',e=>{par.sten.n=parseInt(e.target.value);$('#v-sten').textContent=par.sten.n;rebuildMachines();scheduleInsight();});
 $('#dem').addEventListener('input',e=>{par._demand=parseFloat(e.target.value);$('#v-dem').textContent=par._demand.toFixed(2)+'×';scheduleInsight();});
-$('#gsm').addEventListener('input',e=>{par.mix.gsmShift=parseInt(e.target.value);const v=par.mix.gsmShift;$('#v-gsm').textContent=v<=-25?'薄':v<=10?'中':v<=50?'偏厚':'厚重';scheduleInsight();});
-$('#dep').addEventListener('input',e=>{par.mix.depthBias=parseFloat(e.target.value);const v=par.mix.depthBias;$('#v-dep').textContent=v<=-0.4?'淺':v<0.4?'均':'深';scheduleInsight();});
-$('#int').addEventListener('input',e=>{par.mix.interShare=parseFloat(e.target.value);const v=par.mix.interShare;$('#v-int').textContent=v<=0.7?'少':v<1.4?'常':v<2.2?'多':'爆單';scheduleInsight();});
-$('#play').addEventListener('click',e=>{running=!running;e.currentTarget.textContent=running?'❚❚ 暫停':'▶ 運行';e.currentTarget.classList.toggle('on',running);});
+$('#gsm').addEventListener('input',e=>{par.mix.gsmShift=parseInt(e.target.value);$('#v-gsm').textContent=t(gsmBand(par.mix.gsmShift));scheduleInsight();});
+$('#dep').addEventListener('input',e=>{par.mix.depthBias=parseFloat(e.target.value);$('#v-dep').textContent=t(depBand(par.mix.depthBias));scheduleInsight();});
+$('#int').addEventListener('input',e=>{par.mix.interShare=parseFloat(e.target.value);$('#v-int').textContent=t(intBand(par.mix.interShare));scheduleInsight();});
+$('#play').addEventListener('click',e=>{running=!running;e.currentTarget.textContent=running?t('pause'):t('run');e.currentTarget.classList.toggle('on',running);});
 $('#reset').addEventListener('click',()=>{reinit();});
 $('#cmpBtn').addEventListener('click',()=>$('#runCmp').click());
 
 /* 殺手鐧：策略對照（同種子跑兩天） */
-$('#runCmp').addEventListener('click',()=>{
+let cmpShown=false;
+function renderCmp(){
   const base=clone(par);delete base.levers;
-  const strat=[{key:'cur',label:par.policy.mode==='smart'?'智慧配缸(目前)':'傳統配缸(目前)',patch:{}},...cfg().levers];
+  const strat=[{label:par.policy.mode==='smart'?t('cmp_cur_smart'):t('cmp_cur_trad'),patch:{}},
+    {label:t('cmp_trad'),patch:{'policy.mode':'trad'}},
+    {label:t('cmp_addvat'),patch:{'vat.n':3}},
+    {label:t('cmp_addsten'),patch:{'sten.n':1}}];
   const rows=strat.map(s=>{const p=applyPatch({...base,levers:undefined},s.patch);p.levers=undefined;return{label:s.label,k:runDays(p,SEED,2)};});
   const bestT=Math.max(...rows.map(r=>r.k.tput));
-  const bnName=b=>b==='knit'?'織造':b==='dye'?'染缸':'定型';
-  $('#cmpOut').innerHTML=`<table class="cmp"><thead><tr><th>策略</th><th>日產</th><th>瓶頸</th><th>RFT</th><th>裝載</th><th>準交</th><th>噸水</th><th>洗缸/日</th><th>堵h</th></tr></thead><tbody>`+
-    rows.map((r,i)=>`<tr class="${i===0?'cmp-base':''}"><td>${r.label}</td><td class="${r.k.tput===bestT?'best':''}">${r.k.tput.toFixed(1)}t</td><td>${bnName(r.k.bottleneck)}</td><td>${r.k.rft.toFixed(0)}%</td><td class="${r.k.fill<45?'bad':''}">${r.k.fill.toFixed(0)}%</td><td>${r.k.onTime.toFixed(0)}%</td><td class="${r.k.waterKg>110?'bad':''}">${r.k.waterKg.toFixed(0)}</td><td>${r.k.washes}</td><td class="${r.k.vatBlockH>3?'bad':''}">${r.k.vatBlockH.toFixed(0)}</td></tr>`).join('')+
-    `</tbody></table><div class="legend"><span>同種子 seed ${SEED}，各跑 2 天。綠＝最高日產。</span><span><i style="background:#bf5a2f"></i>厚重深色時加定型線 &gt; 加染缸；雙面爆單時瓶頸在織造，兩者都救不了。</span></div>`;
-});
+  const bn=b=>t('bn_'+b);
+  $('#cmpOut').innerHTML=`<table class="cmp"><thead><tr><th>${t('ch_strat')}</th><th>${t('ch_tput')}</th><th>${t('ch_bn')}</th><th>${t('ch_rft')}</th><th>${t('ch_fill')}</th><th>${t('ch_ontime')}</th><th>${t('ch_water')}</th><th>${t('ch_wash')}</th><th>${t('ch_block')}</th></tr></thead><tbody>`+
+    rows.map((r,i)=>`<tr class="${i===0?'cmp-base':''}"><td>${r.label}</td><td class="${r.k.tput===bestT?'best':''}">${r.k.tput.toFixed(1)}t</td><td>${bn(r.k.bottleneck)}</td><td>${r.k.rft.toFixed(0)}%</td><td class="${r.k.fill<45?'bad':''}">${r.k.fill.toFixed(0)}%</td><td>${r.k.onTime.toFixed(0)}%</td><td class="${r.k.waterKg>110?'bad':''}">${r.k.waterKg.toFixed(0)}</td><td>${r.k.washes}</td><td class="${r.k.vatBlockH>3?'bad':''}">${r.k.vatBlockH.toFixed(0)}</td></tr>`).join('')+
+    `</tbody></table><div class="legend"><span>${tf('cmp_note1',{s:SEED})}</span><span><i style="background:#bf5a2f"></i>${t('cmp_note2')}</span></div>`;
+  cmpShown=true;
+}
+$('#runCmp').addEventListener('click',renderCmp);
 
 /* boot */
 const EMBED=new URLSearchParams(location.search).has('embed');
 if(EMBED){running=true;spd=50;}
+$('#langBtn').addEventListener('click',e=>{e.stopPropagation();$('#langPop').classList.toggle('on');});
+$('#langPop').querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+document.addEventListener('click',()=>$('#langPop').classList.remove('on'));
+$('#panelToggle').addEventListener('click',()=>$('#panel').classList.toggle('collapsed'));
+if(window.innerWidth<=860)$('#panel').classList.add('collapsed');
 let last=performance.now();
 function frame(now){const dt=Math.min(50,now-last)/1000;last=now;
   if(running){let m=dt*spd;let guard=m;while(guard>0){step(S,Math.min(3,guard));guard-=3;}}
   render(S,now);paintKPI();paintNodes();requestAnimationFrame(frame);}
 $('#pSmart').classList.add('on');
-resize();updateInsight();requestAnimationFrame(frame);
+resize();applyLang();requestAnimationFrame(frame);
 
 window.__model={cfg,runDays,applyPatch,nodeUtil,metrics,CONSTR,FIBERS,SHADES,newS,step,
   run:(mut)=>{const p=cfg();if(mut)mut(p);return runDays(p,SEED,2);}};
