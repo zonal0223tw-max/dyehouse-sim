@@ -722,7 +722,7 @@ $('#runCmp').addEventListener('click',renderCmp);
 
 /* boot */
 const EMBED=new URLSearchParams(location.search).has('embed');
-if(EMBED){running=true;spd=50;}
+if(EMBED){running=true;spd=50;document.body.classList.add('embed');}
 $('#langBtn').addEventListener('click',e=>{e.stopPropagation();$('#langPop').classList.toggle('on');});
 $('#langPop').querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 document.addEventListener('click',()=>$('#langPop').classList.remove('on'));
